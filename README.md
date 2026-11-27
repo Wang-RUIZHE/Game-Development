@@ -1,24 +1,19 @@
-# Ruizhe Projects
+# Game Development
 
-Personal robotics projects and browser games by Ruizhe.
-
-## Robotics
-
-[Open robotics projects](robotics/)
-
-MATLAB and Simulink coursework, organized into:
-
-- [Path planning](robotics/path-planning/): RRT, Dijkstra, Voronoi and visibility methods.
-- [Robot arm control](robotics/robot-arm-control/): flexible and rigid robot arm projects.
-- [Robot motion simulation](robotics/robot-motion-simulation/): AGV and sensor simulation.
-- [Reports](robotics/docs/), [videos](robotics/media/) and [auxiliary files](robotics/misc/).
-
-See the [robotics README](robotics/README.md) for the original project overview.
+A collection of original browser games by Wang Ruizhe, developed using HTML, CSS, JavaScript and the Web Audio API.
 
 ## Games
 
-[RUIZHE BEATS](games/ruizhe-beats/) — a four-lane rhythm game with Chinese and English instructions.
+### [El Tren de Medianoche](games/el-tren-de-medianoche/)
+A Spanish-language narrative suspense and survival demo with branching choices, text commands, an investigation notebook, synthesized sound effects and local progress saving.
 
-Download `games/ruizhe-beats/index.html` and open it in a browser. On desktop, use D / F / J / K; on mobile, tap the bottom buttons. The game includes synthesized music, two difficulty levels and local high scores.
+### [Ruizhe Beats](games/ruizhe-beats/)
+A four-lane rhythm game with Chinese and English instructions, two difficulty levels, synthesized music and local high scores. Use D/F/J/K on desktop or touch controls on mobile.
 
-Uploading the source does not automatically enable GitHub Pages hosting.
+## Running locally
+
+Download the relevant game folder and open its `index.html` in a modern browser. No installation or API keys are required. Public playable links require separate web hosting.
+
+## Related projects
+
+Robotics coursework has moved to [Robotics and Motion Planning](https://github.com/Wang-RUIZHE/Robotics-and-Motion-Planning).
