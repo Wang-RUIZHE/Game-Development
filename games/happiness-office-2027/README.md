@@ -1,45 +1,51 @@
-# 瑞喆的好运接接乐 · 2027
+# A Little Luck — from Ruizhe
 
-一个送给朋友的新年小游戏：打开即是游戏画面，左右移动小猫接住星星，20 秒结束后才出现随机抽礼物的按钮。
+A minimal, English-only New Year game for friends.
 
-目录名保留为 `happiness-office-2027`，方便沿用原有项目链接；页面已改为小游戏。
+## Flow
 
-## 使用
+1. Open the page straight into a small star-tapping game.
+2. Tap the glowing star to start. Catch as many sparks as you like in 12 seconds.
+3. When time runs out, choose one of three face-down fortune cards.
+4. Reveal a short wish and one random gift from Ruizhe.
 
-直接打开 `index.html`，或启动本地静态服务器：
+There are no forms, task lists, applications, or monetary amounts. The score does not change the prize pool. All 18 gifts remain reachable, and the gift is chosen only when a fortune card is selected.
+
+## Run locally
+
+Open `index.html` directly, or serve this folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-访问 `http://localhost:8000`。无依赖、无需构建，不加载外部字体、图片、音乐或网络资源。
+Then visit `http://localhost:8000`. Clipboard copying works best on localhost or HTTPS. There are no dependencies, builds, external images, fonts, audio, or network calls.
 
-## 操作和流程
+## Controls and accessibility
 
-1. 点“开始接好运”。
-2. 手机在游戏区域左右拖动；电脑用方向键或 A、D，也可以用鼠标移动小猫。
-3. 接住落下的星星或爱心，获得好运分数。
-4. 20 秒结束后点击“抽取我的新年礼物”。分数不影响礼物，零分也可以抽。
-5. 礼物卡只展示名称、描述和祝福，不显示任何金额或货币符号；支持复制文字、截图和再玩一局。
+- Touch or click the star. The entire circle is a hit target.
+- Keyboard: Tab to the active star and press Enter or Space. Focus follows the active star during keyboard play.
+- The game pauses when the page loses focus or becomes hidden.
+- The countdown uses elapsed time, independently of frame rate.
+- Small screens and reduced-motion preferences are supported.
+- Wishes and gifts can be copied, with a manual text fallback when clipboard access is unavailable.
 
-没有申请表、报销流程、礼物清单或预先展示的奖品。18 种礼物均可随机抽取，原有内部预算仅供维护，不显示在页面和复制文字中。
+## Customize
 
-## 实现
+Everything is in `index.html`:
 
-所有源码均在 `index.html`：
+- `GIFTS`: all English gift names, descriptions, and fortunes.
+- `DURATION`: game duration in seconds.
+- `nextSpot()`: chooses a different star position.
+- `pickGift()`: chooses a random gift independently of the score and chosen card.
+- `<style>`: layout, typography, and colours.
 
-- `GIFTS`：礼物内容及内部预算。
-- `DURATION`：一局时长。
-- `pickGift()`：独立于分数的随机抽奖。
-- Canvas 绘制原创小猫、星星、灯笼和背景。
-- 按实际经过时间计时，物理模拟分步运行，避免低帧率导致倒计时变慢或漏掉碰撞。
-- 切换窗口或隐藏页面时暂停，需要手动继续。
-- 支持高分屏、手机布局、键盘焦点，以及系统的减少动态效果设置。
+The folder path remains unchanged so existing repository links continue to work.
 
-## 试玩边界
+## Preview limitations
 
-此版本无账号、服务器、支付或自动兑换。刷新会回到游戏首页，可反复试玩；没有好友限次、实名登记或微信身份校验。项目保存于 GitHub 并不自动启用 GitHub Pages 或注册微信小程序。
+This is a replayable UI preview. There are no accounts, payments, real redemption, claim records, or per-friend limits. Refreshing returns to the game. Publishing the source in GitHub does not automatically enable GitHub Pages or create a WeChat Mini Program.
 
-## 验证
+## Validation
 
-已检查语法、18 种礼物可被随机抽到、内部预算保持不变、碰撞边界、画面和复制文本无价格、无外部资源。浏览器实测了开始、键盘控制、计时、得分、游戏结束后出现抽奖、随机礼物卡、复制文字和再玩一局。
+Checked JavaScript syntax, English-only source and UI, absence of monetary text and external resources, reachability of all 18 gifts, and all possible next-star positions. Browser-tested starting the game, scoring, countdown completion, post-game card selection, gift reveal, copying, and replay.
