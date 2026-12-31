@@ -8,11 +8,19 @@
 2. 用手指拖动、鼠标移动，或方向键 / A、D 控制挡板。
 3. 把小球弹回去击碎星星；连续击中三颗有加分和连击提示，小球会逐渐加速。
 4. 每局最多 30 秒、三次机会；全部星星被击碎也会提前结束。
-5. 游戏结束后，从三张签卡里选一张，揭晓中英文祝福及随机小礼物。
+5. 游戏结束后，从六张签卡里选一张，揭晓中英文祝福及随机小礼物。
 
-礼物与分数、选中哪张卡无关，没有输赢门槛。页面、礼物卡和复制文字均不显示金额。
+礼物与分数、选中哪张卡无关，没有输赢门槛。页面、礼物卡和复制文字均不显示金额。揭晓页和复制文字包含“恭喜您获得瑞喆赞助的小礼物一份”及对应英文。
 
-The game ends after 30 seconds, after losing three balls, or after clearing all stars. Every completed game can draw from the same 18-gift pool, regardless of score. The interface, fortunes, gifts, and copied text are bilingual. No prices are displayed.
+The game ends after 30 seconds, after losing three balls, or after clearing all stars. Every completed game can draw from the same 30-gift pool, regardless of score. The interface, fortunes, gifts, and copied text are bilingual. No prices are displayed.
+
+## 不重复抽取 / No consecutive repeats
+
+礼物池扩展到 30 种，抽签卡片增为 6 张。每次排除同一浏览器上一次抽到的礼物，再从其余礼物中随机抽取。浏览器 localStorage 只记录上一次的礼物 ID，因此刷新或重新打开同一站点后仍能避开它。
+
+清除站点数据、换浏览器或换设备会重置历史。浏览器禁止本地保存时，当前页面内仍会避免连续重复，但无法保证刷新后保留历史。这里保证的是连续两次不同，并非整轮礼物不重复。
+
+Each draw excludes the previous gift. The last gift ID is saved locally in the same browser; if storage is unavailable, an in-memory fallback works until refresh. Clearing site data or changing browsers/devices resets this history.
 
 ## 本地运行 / Run locally
 
@@ -28,7 +36,7 @@ python3 -m http.server 8000
 
 所有代码在 `index.html`：
 
-- `GIFTS`：18 份礼物及完整中英文文案。
+- `GIFTS`：30 份礼物及完整中英文文案。
 - `newState()` / `advance()`：独立游戏状态与弹球物理，可在 Node 中验证。
 - Canvas：星星、挡板、小球拖尾、命中粒子和连击反馈。
 - 按实际时间推进，物理模拟以小时间步运行，降低低帧率时穿透碰撞的风险。
@@ -44,4 +52,6 @@ This is a replayable UI preview with no payments or real gift redemption. It doe
 
 ## 验证 / Validation
 
-已检查语法、18 份礼物的双语完整性和随机可达性、墙壁反弹、挡板接球、击中星星、掉球扣机会及倒计时结束。已在浏览器检查开始、键盘操作、计分、结束抽签、双语结果、复制和重玩。
+已检查语法、30 份礼物的双语完整性和随机可达性、墙壁反弹、挡板接球、击中星星、掉球扣机会及倒计时结束。已在浏览器检查开始、键盘操作、计分、结束抽签、双语结果、复制和重玩。
+
+新增验证：已穷举每一种上次礼物，确认其自身不可再次抽到，其余 29 种均可达；检查跨重载保存和禁用存储回退。浏览器实测刷新后的第二次抽取、6 张签卡、祝贺语和复制。
