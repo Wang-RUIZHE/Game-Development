@@ -4,19 +4,27 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 const {default:worker}=await import('../dist/server/index.js');
 const db=new DatabaseSync(':memory:');db.exec(await readFile(new URL('../drizzle/0000_gift_claims.sql',import.meta.url),'utf8'));
+db.prepare('INSERT INTO gift_claims (invite_id, gift_id, claim_code, drawn_at) VALUES (?, ?, ?, ?)').run('friend-10','tea','RZ-LEGACY','2026-12-31T12:00:00.000Z');
+db.exec(await readFile(new URL('../drizzle/0001_second_gift.sql',import.meta.url),'utf8'));
 const DB={prepare(sql){return {bind(...values){return {async first(){return db.prepare(sql).get(...values)||null}}}}}};
-const invites=Array.from({length:10},(_,i)=>({id:'friend-'+String(i+1).padStart(2,'0'),token:(i+1).toString(16).padStart(32,'0')})),env={DB,INVITE_CODES:JSON.stringify(invites)};
+const invites=Array.from({length:10},(_,i)=>({id:'friend-'+String(i+1).padStart(2,'0'),token:(i+1).toString(16).padStart(32,'0')}));
+const env={DB,INVITE_CODES:JSON.stringify(invites),INVITE_RULES:JSON.stringify({'friend-01':{limit:2,nameZh:'测试朋友',nameEn:'Test Friend'}})};
 function call(route,body,origin='https://gifts.test'){return worker.fetch(new Request('https://gifts.test/api/'+route,{method:'POST',headers:{'content-type':'application/json','origin':origin},body:JSON.stringify(body)}),env)}
 assert.equal((await worker.fetch(new Request('https://gifts.test/'),env)).status,200);
 assert.equal((await call('draw',{token:'bad'})).status,400);
 assert.equal((await call('draw',{token:'f'.repeat(32)})).status,403);
 assert.equal((await call('draw',{token:invites[0].token},'https://elsewhere.test')).status,403);
-const before=await (await call('status',{token:invites[0].token})).json();assert.equal(before.status,'available');
-const outcomes=await Promise.all(Array.from({length:20},()=>call('draw',{token:invites[0].token,previousId:'plant'}).then(x=>x.json())));
-assert.equal(new Set(outcomes.map(x=>x.claim.giftId)).size,1);assert.equal(new Set(outcomes.map(x=>x.claim.code)).size,1);assert.notEqual(outcomes[0].claim.giftId,'plant');assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gift_claims').get().n,1);
-const restored=await (await call('status',{token:invites[0].token})).json();assert.deepEqual(restored.claim,outcomes[0].claim);
-for(const invite of invites.slice(1)){const out=await call('draw',{token:invite.token});assert.equal(out.status,200)}
-assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gift_claims').get().n,10);
-assert.equal((await call('draw',{token:'e'.repeat(32)})).status,403);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gift_claims').get().n,10);
-const html=await readFile(new URL('../index.html',import.meta.url),'utf8');new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);assert(!/Preview only|No gifts are redeemed yet|当前为试玩/.test(html));assert(!/[¥€]/.test(html));assert(html.includes('https://wa.me/?text='));assert(html.includes('礼物编号 / Gift code'));assert.equal((html.match(/data-card="/g)||[]).length,6);
-console.log('PASS: public HTML, invalid invite denial, cross-origin rejection, 20 concurrent requests yield one saved gift and code, status recovery, ten-invite ceiling, bilingual official text, sharing, no prices.');
+const before=await (await call('status',{token:invites[0].token})).json();assert.equal(before.limit,2);assert.equal(before.remaining,2);assert.equal(before.recipient.en,'Test Friend');
+assert.equal((await call('draw',{token:invites[0].token,drawNumber:2})).status,409);
+const first=await Promise.all(Array.from({length:20},()=>call('draw',{token:invites[0].token,drawNumber:1,previousId:'plant'}).then(x=>x.json())));
+assert.equal(new Set(first.map(x=>x.claim.giftId)).size,1);assert.equal(new Set(first.map(x=>x.claim.code)).size,1);assert.notEqual(first[0].claim.giftId,'plant');assert.equal(first[0].remaining,1);
+const second=await Promise.all(Array.from({length:20},()=>call('draw',{token:invites[0].token,drawNumber:2}).then(x=>x.json())));
+assert.equal(new Set(second.map(x=>x.claim.giftId)).size,1);assert.equal(new Set(second.map(x=>x.claim.code)).size,1);assert.notEqual(second[0].claim.giftId,first[0].claim.giftId);assert.notEqual(second[0].claim.code,first[0].claim.code);assert.equal(second[0].claims.length,2);assert.equal(second[0].remaining,0);
+const restored=await (await call('status',{token:invites[0].token})).json();assert.deepEqual(restored.claims,[first[0].claim,second[0].claim]);
+const repeat=await (await call('draw',{token:invites[0].token,drawNumber:2})).json();assert.deepEqual(repeat.claim,second[0].claim);
+assert.equal((await call('draw',{token:invites[0].token,drawNumber:3})).status,400);
+for(const invite of invites.slice(1)){const out=await (await call('draw',{token:invite.token})).json();assert.equal(out.limit,1);assert.equal(out.claims.length,1);assert.equal(out.remaining,0);assert.equal((await call('draw',{token:invite.token,drawNumber:2})).status,403)}
+const legacy=await (await call('status',{token:invites[9].token})).json();assert.equal(legacy.claim.code,'RZ-LEGACY');assert.equal(legacy.claim.giftId,'tea');
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gift_claims').get().n,10);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM gift_claims WHERE second_gift_id IS NOT NULL').get().n,1);
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);assert(!/Preview only|No gifts are redeemed yet|当前为试玩/.test(html));assert(!/[¥€]/.test(html));for(const id of ['drawAnother','giftHistory','giftPosition','giverLabel','fortuneTitle','fortuneTitleEn'])assert(html.includes('id="'+id+'"'));assert.equal((html.match(/data-card="/g)||[]).length,6);
+console.log('PASS: existing gift preserved; special invite gets exactly two distinct saved gifts; per-draw concurrent retries do not duplicate; third draw denied; other nine invites remain single-gift; both gifts recover; bilingual bonus UI and no prices.');
