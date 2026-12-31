@@ -1,51 +1,47 @@
-# A Little Luck — from Ruizhe
+# 好运弹弹乐 · Lucky Bounce
 
-A minimal, English-only New Year game for friends.
+中英双语的新年弹球小游戏。Move the paddle, break the stars, and draw a little fortune from Ruizhe.
 
-## Flow
+## 玩法 / How to play
 
-1. Open the page straight into a small star-tapping game.
-2. Tap the glowing star to start. Catch as many sparks as you like in 12 seconds.
-3. When time runs out, choose one of three face-down fortune cards.
-4. Reveal a short wish and one random gift from Ruizhe.
+1. 打开就是弹球画面，点“开始游戏 / Tap to play”。
+2. 用手指拖动、鼠标移动，或方向键 / A、D 控制挡板。
+3. 把小球弹回去击碎星星；连续击中三颗有加分和连击提示，小球会逐渐加速。
+4. 每局最多 30 秒、三次机会；全部星星被击碎也会提前结束。
+5. 游戏结束后，从三张签卡里选一张，揭晓中英文祝福及随机小礼物。
 
-There are no forms, task lists, applications, or monetary amounts. The score does not change the prize pool. All 18 gifts remain reachable, and the gift is chosen only when a fortune card is selected.
+礼物与分数、选中哪张卡无关，没有输赢门槛。页面、礼物卡和复制文字均不显示金额。
 
-## Run locally
+The game ends after 30 seconds, after losing three balls, or after clearing all stars. Every completed game can draw from the same 18-gift pool, regardless of score. The interface, fortunes, gifts, and copied text are bilingual. No prices are displayed.
 
-Open `index.html` directly, or serve this folder:
+## 本地运行 / Run locally
+
+直接打开 `index.html`，或启动本地静态服务器：
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`. Clipboard copying works best on localhost or HTTPS. There are no dependencies, builds, external images, fonts, audio, or network calls.
+然后访问 `http://localhost:8000`。无需安装依赖或构建，不加载外部图片、字体、音频或网络资源。剪贴板在 localhost 或 HTTPS 下更稳定，无法自动复制时会提供手动复制文本。
 
-## Controls and accessibility
+## 实现 / Implementation
 
-- Touch or click the star. The entire circle is a hit target.
-- Keyboard: Tab to the active star and press Enter or Space. Focus follows the active star during keyboard play.
-- The game pauses when the page loses focus or becomes hidden.
-- The countdown uses elapsed time, independently of frame rate.
-- Small screens and reduced-motion preferences are supported.
-- Wishes and gifts can be copied, with a manual text fallback when clipboard access is unavailable.
+所有代码在 `index.html`：
 
-## Customize
+- `GIFTS`：18 份礼物及完整中英文文案。
+- `newState()` / `advance()`：独立游戏状态与弹球物理，可在 Node 中验证。
+- Canvas：星星、挡板、小球拖尾、命中粒子和连击反馈。
+- 按实际时间推进，物理模拟以小时间步运行，降低低帧率时穿透碰撞的风险。
+- 切换窗口或隐藏页面自动暂停；支持触屏、鼠标、键盘、高分屏和减少动态效果设置。
 
-Everything is in `index.html`:
+目录路径保留不变，方便沿用旧链接。The existing folder path is preserved for link compatibility.
 
-- `GIFTS`: all English gift names, descriptions, and fortunes.
-- `DURATION`: game duration in seconds.
-- `nextSpot()`: chooses a different star position.
-- `pickGift()`: chooses a random gift independently of the score and chosen card.
-- `<style>`: layout, typography, and colours.
+## 试玩边界 / Preview limits
 
-The folder path remains unchanged so existing repository links continue to work.
+当前为可重复试玩的界面，无账号、支付、真实兑换登记或好友限次；刷新回到游戏。保存源码到 GitHub 不会自动启用 GitHub Pages 或注册微信小程序。
 
-## Preview limitations
+This is a replayable UI preview with no payments or real gift redemption. It does not create a WeChat Mini Program or automatically enable GitHub Pages.
 
-This is a replayable UI preview. There are no accounts, payments, real redemption, claim records, or per-friend limits. Refreshing returns to the game. Publishing the source in GitHub does not automatically enable GitHub Pages or create a WeChat Mini Program.
+## 验证 / Validation
 
-## Validation
-
-Checked JavaScript syntax, English-only source and UI, absence of monetary text and external resources, reachability of all 18 gifts, and all possible next-star positions. Browser-tested starting the game, scoring, countdown completion, post-game card selection, gift reveal, copying, and replay.
+已检查语法、18 份礼物的双语完整性和随机可达性、墙壁反弹、挡板接球、击中星星、掉球扣机会及倒计时结束。已在浏览器检查开始、键盘操作、计分、结束抽签、双语结果、复制和重玩。
