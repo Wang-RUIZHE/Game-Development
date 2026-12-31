@@ -55,3 +55,9 @@ This is a replayable UI preview with no payments or real gift redemption. It doe
 已检查语法、30 份礼物的双语完整性和随机可达性、墙壁反弹、挡板接球、击中星星、掉球扣机会及倒计时结束。已在浏览器检查开始、键盘操作、计分、结束抽签、双语结果、复制和重玩。
 
 新增验证：已穷举每一种上次礼物，确认其自身不可再次抽到，其余 29 种均可达；检查跨重载保存和禁用存储回退。浏览器实测刷新后的第二次抽取、6 张签卡、祝贺语和复制。
+
+## 新年外观 / Festive appearance
+
+暖红背景、金线灯笼、红金签卡和奶油色礼物卡。礼物揭晓时播放短暂的纸屑庆祝效果；系统开启减少动态效果时不播放纸屑。装饰不拦截游戏操作，手机上会缩小灯笼。
+
+A red-and-gold New Year theme with lanterns, warm gift cards, and brief confetti on reveal. Confetti is skipped for reduced-motion preferences. All game rules, gift choices, and last-gift exclusion are preserved.
