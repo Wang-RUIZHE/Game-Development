@@ -1,63 +1,60 @@
 # 好运弹弹乐 · Lucky Bounce
 
-中英双语的新年弹球小游戏。Move the paddle, break the stars, and draw a little fortune from Ruizhe.
+中英双语的新年弹球和好友礼物小站。红金配色、30 种礼物、6 张签卡，游戏结束后随机揭晓祝福及礼物。
 
-## 玩法 / How to play
+## 正式版 / Friends edition
 
-1. 打开就是弹球画面，点“开始游戏 / Tap to play”。
-2. 用手指拖动、鼠标移动，或方向键 / A、D 控制挡板。
-3. 把小球弹回去击碎星星；连续击中三颗有加分和连击提示，小球会逐渐加速。
-4. 每局最多 30 秒、三次机会；全部星星被击碎也会提前结束。
-5. 游戏结束后，从六张签卡里选一张，揭晓中英文祝福及随机小礼物。
+- 朋友无需登录 ChatGPT，通过专属邀请链接打开。
+- 每条邀请只确定一份礼物。重复抽取、刷新、换设备，均返回服务器保存的同一结果和编号。
+- 有效邀请由服务端运行时配置决定。当前活动由所有者配置 10 个名额；真实邀请链接不在源码中。
+- 礼物卡显示双语祝贺语、礼物编号，提示保存结果并联系瑞喆安排实物领取。
+- 普通首页可分享游戏，但没有邀请的人不能新增礼物记录。
+- 微信按钮复制普通游戏链接，WhatsApp 按钮打开预填分享文本。好友的专属邀请由所有者单独发送，不会被“分享游戏”按钮泄露。
+- 页面和复制文字均不显示价格。没有支付、购物、短信、账号注册或自动给朋友发消息。
 
-礼物与分数、选中哪张卡无关，没有输赢门槛。页面、礼物卡和复制文字均不显示金额。揭晓页和复制文字包含“恭喜您获得瑞喆赞助的小礼物一份”及对应英文。
+This is a public web app, not a registered WeChat Mini Program. WeChat sharing uses a copied webpage link; WhatsApp uses its click-to-chat share URL. Actual in-app access depends on the messaging app and network. Real gift fulfilment is arranged directly with Ruizhe; the app records draws, not physical delivery.
 
-The game ends after 30 seconds, after losing three balls, or after clearing all stars. Every completed game can draw from the same 30-gift pool, regardless of score. The interface, fortunes, gifts, and copied text are bilingual. No prices are displayed.
+## 游戏 / Game
 
-## 不重复抽取 / No consecutive repeats
+拖动挡板、鼠标移动，或方向键 / A、D 接球。最多 30 秒、三次机会；连续击中星星有加分和速度提升。分数和签卡选择不影响礼物池。系统减少动态效果偏好会关闭纸屑动画。
 
-礼物池扩展到 30 种，抽签卡片增为 6 张。每次排除同一浏览器上一次抽到的礼物，再从其余礼物中随机抽取。浏览器 localStorage 只记录上一次的礼物 ID，因此刷新或重新打开同一站点后仍能避开它。
+## 运行 / Run
 
-清除站点数据、换浏览器或换设备会重置历史。浏览器禁止本地保存时，当前页面内仍会避免连续重复，但无法保证刷新后保留历史。这里保证的是连续两次不同，并非整轮礼物不重复。
-
-Each draw excludes the previous gift. The last gift ID is saved locally in the same browser; if storage is unavailable, an in-memory fallback works until refresh. Clearing site data or changing browsers/devices resets this history.
-
-## 本地运行 / Run locally
-
-直接打开 `index.html`，或启动本地静态服务器：
+需要 Node.js 24 或更新版本（本地预览使用内置 SQLite）：
 
 ```bash
-python3 -m http.server 8000
+npm run dev
 ```
 
-然后访问 `http://localhost:8000`。无需安装依赖或构建，不加载外部图片、字体、音频或网络资源。剪贴板在 localhost 或 HTTPS 下更稳定，无法自动复制时会提供手动复制文本。
+预览会打印就绪信息。Sites 通过自己的预览命令设置地址。本地开发默认端口为 3000。
 
-## 实现 / Implementation
+本地测试邀请使用 `#gift=00000000000000000000000000000001`，仅本地预览有效，不能占用正式名额。正式运行需要 D1 的 `DB` 绑定和 `INVITE_CODES` 运行时密钥。
 
-所有代码在 `index.html`：
+```bash
+npm test
+npm run build
+node scripts/validate-artifact.mjs
+```
 
-- `GIFTS`：30 份礼物及完整中英文文案。
-- `newState()` / `advance()`：独立游戏状态与弹球物理，可在 Node 中验证。
-- Canvas：星星、挡板、小球拖尾、命中粒子和连击反馈。
-- 按实际时间推进，物理模拟以小时间步运行，降低低帧率时穿透碰撞的风险。
-- 切换窗口或隐藏页面自动暂停；支持触屏、鼠标、键盘、高分屏和减少动态效果设置。
+## 文件 / Files
 
-目录路径保留不变，方便沿用旧链接。The existing folder path is preserved for link compatibility.
+- `index.html`：游戏、双语文案、礼物池、邀请状态和分享界面。
+- `worker/index.js`：Worker 模板和邀请验证、抽签、结果找回 API。
+- `scripts/build.mjs`：把页面和礼物数据嵌入单文件 Worker，并复制部署清单及迁移文件。
+- `drizzle/0000_gift_claims.sql`：抽签记录的初始数据库结构。
+- `scripts/preview.mjs`：本地 HTTP 和 SQLite 预览适配器，不包含正式邀请。
+- `scripts/test-worker.mjs`：服务端功能测试，只使用合成测试邀请。
 
-## 试玩边界 / Preview limits
+## 部署 / Deployment
 
-当前为可重复试玩的界面，无账号、支付、真实兑换登记或好友限次；刷新回到游戏。保存源码到 GitHub 不会自动启用 GitHub Pages 或注册微信小程序。
+本地运行可使用 `.openai/hosting.example.json`；部署到 Sites 时由所有者配置实际 `.openai/hosting.json` 和 Site ID。Sites 的 `.openai/hosting.json` 声明 `d1: "DB"`，不使用静态目录入口。平台在发布时处理 `dist/.openai/drizzle/` 的迁移。
 
-This is a replayable UI preview with no payments or real gift redemption. It does not create a WeChat Mini Program or automatically enable GitHub Pages.
+仅在运行时密钥中配置 `INVITE_CODES`，其格式为 JSON 数组，每项包含一个不变的 `id` 和随机、不公开的 `token`。不得把真实 token、邀请清单或环境密钥提交到 GitHub。更改现有邀请的 id 会视为新的邀请，因此不要用轮换 id 作为日常编辑方式。
+
+真实邀请链接通过 URL 片段传给页面，再通过同源 POST 请求提交；页面设置 no-referrer，不把片段放进分享元数据。数据库唯一键保证同一邀请只保存一个结果，重复或并发请求返回原结果。
+
+Invitation links act as bearer invitations: send each to one friend and do not post the full list publicly. Forwarding an invitation shares access to the same gift; it does not create an extra gift. There is no identity verification tying a link to a named person. The owner tracks whom each invitation was sent to and checks gift codes when arranging delivery.
 
 ## 验证 / Validation
 
-已检查语法、30 份礼物的双语完整性和随机可达性、墙壁反弹、挡板接球、击中星星、掉球扣机会及倒计时结束。已在浏览器检查开始、键盘操作、计分、结束抽签、双语结果、复制和重玩。
-
-新增验证：已穷举每一种上次礼物，确认其自身不可再次抽到，其余 29 种均可达；检查跨重载保存和禁用存储回退。浏览器实测刷新后的第二次抽取、6 张签卡、祝贺语和复制。
-
-## 新年外观 / Festive appearance
-
-暖红背景、金线灯笼、红金签卡和奶油色礼物卡。礼物揭晓时播放短暂的纸屑庆祝效果；系统开启减少动态效果时不播放纸屑。装饰不拦截游戏操作，手机上会缩小灯笼。
-
-A red-and-gold New Year theme with lanterns, warm gift cards, and brief confetti on reveal. Confetti is skipped for reduced-motion preferences. All game rules, gift choices, and last-gift exclusion are preserved.
+测试覆盖：无效邀请拒绝、跨来源写入拒绝、同一邀请 20 次并发请求只产生一个结果、结果找回、10 个配置邀请的名额上限、价格不显示、双语正式文案和分享入口。浏览器测试了游戏、服务器抽签、编号、刷新找回和微信复制；正式站点发布后检查公开访问及线上数据库状态。
